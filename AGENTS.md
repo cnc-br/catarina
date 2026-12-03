@@ -54,3 +54,11 @@ Consulte [`docs/agents/domain.md`](docs/agents/domain.md) e [`CONTEXT.md`](CONTE
 - **Usuário**: Credencial de acesso (email, WhatsApp, papel).
 - **Pessoa**: Fiel cadastrado na base (schema `saopedro`).
 - **Papel**: Nível de autorização (`ADMIN`, `SECRETARIA_CNC`, `NAO_IDENTIFICADO`).
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
