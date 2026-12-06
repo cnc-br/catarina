@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,15 +11,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { isPessoaVisitante, type PessoaListagem } from "@/lib/pessoa-listagem";
 import { removerAcento } from "@/lib/utils";
 import { CheckIcon, FolderSearch } from "lucide-react";
-import { Pessoa } from "neocatecumenal";
 import Link from "next/link";
 import { useState, useMemo } from "react";
 
-
 type ListPessoaProps = {
-  pessoas: Pessoa[];
+  pessoas: PessoaListagem[];
 };
 
 export default function ListPessoa({ pessoas }: ListPessoaProps) {
@@ -26,7 +26,7 @@ export default function ListPessoa({ pessoas }: ListPessoaProps) {
 
   const normalizedSearch = useMemo(
     () => removerAcento(search).toLowerCase().trim(),
-    [search]
+    [search],
   );
 
   const pessoasFiltradas = useMemo(() => {
@@ -65,32 +65,53 @@ export default function ListPessoa({ pessoas }: ListPessoaProps) {
         <TableHeader>
           <TableRow>
             <TableHead>Nome</TableHead>
-            <TableHead>Situação Religiosa</TableHead>
+            <TableHead>Situação / Vínculo</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Detalhes</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {pessoasFiltradas.slice(0, 10).map((pessoa) => (
-            <TableRow key={pessoa.id}>
+            <TableRow key={`${pessoa.origem}-${pessoa.id}`}>
               <TableCell>
                 <div className="font-semibold">{pessoa.nome}</div>
                 <div className="font-extralight italic">
-                  {pessoa.conhecidoPor}
+                  {isPessoaVisitante(pessoa)
+                    ? pessoa.descricao
+                    : pessoa.conhecidoPor}
                 </div>
               </TableCell>
               <TableCell className="text-muted-foreground uppercase font-light">
-                {pessoa.situacaoReligiosa.descricao}
+                {isPessoaVisitante(pessoa) ? (
+                  <div className="flex flex-col gap-1">
+                    <span>
+                      {pessoa.tipo === "BISPO" ? "Bispo" : "Padre"} sem CPF
+                    </span>
+                    {(pessoa.paroquia || pessoa.diocese) && (
+                      <span className="text-xs normal-case text-slate-600">
+                        {pessoa.paroquia
+                          ? `Paróquia: ${pessoa.paroquia.descricao}`
+                          : `Diocese: ${pessoa.diocese?.descricao}`}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  pessoa.situacaoReligiosa.descricao
+                )}
               </TableCell>
               <TableCell>
                 <CheckIcon />
               </TableCell>
               <TableCell>
-                <Link href={`/dashboard/pessoas/${pessoa.id}`}>
-                  <Button variant={"link"} size={"sm"}>
-                    Ver detalhes
-                  </Button>
-                </Link>
+                {isPessoaVisitante(pessoa) ? (
+                  <Badge variant="secondary">Sem CPF</Badge>
+                ) : (
+                  <Link href={`/dashboard/pessoas/${pessoa.id}`}>
+                    <Button variant={"link"} size={"sm"}>
+                      Ver detalhes
+                    </Button>
+                  </Link>
+                )}
               </TableCell>
             </TableRow>
           ))}

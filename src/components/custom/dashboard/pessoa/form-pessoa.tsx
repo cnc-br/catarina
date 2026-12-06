@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { EscolaridadeEnum, Pessoa, SituacaoReligiosa } from "neocatecumenal";
 import { useEffect, useState } from "react";
 import { tiposEquipeOptions, estadosCivilOptions } from "@/lib/utils";
@@ -203,6 +204,12 @@ export default function PessoaForm({
                   <Input placeholder="CPF ..." {...field} maxLength={11} />
                 </FormControl>
                 <FormMessage />
+                <Link
+                  href="/dashboard/pessoas/visitante/novo"
+                  className="text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
+                >
+                  Cadastrar pessoa sem CPF (padre ou bispo)
+                </Link>
               </FormItem>
             )}
           />
