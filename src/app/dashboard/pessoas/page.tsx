@@ -5,11 +5,11 @@ import ListPessoa from "@/components/custom/dashboard/pessoa/list-pessoa";
 import UnauthorizedAccessAlert from "@/components/custom/ui/AlertSemCadastroOuPermissao";
 import { SkeletonLoading } from "@/components/custom/ui/SkeletonLoading";
 import { BASE_URL } from "@/lib/utils";
-import { Pessoa } from "neocatecumenal";
+import type { PessoaListagem } from "@/lib/pessoa-listagem";
 import { useEffect, useState } from "react";
 
 export default function PessoaPage() {
-  const [pessoas, setPessoas] = useState<Pessoa[]>([]);
+  const [pessoas, setPessoas] = useState<PessoaListagem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function PessoaPage() {
         });
 
         const data = await res.json();
-        setPessoas(data.data);
+        setPessoas(Array.isArray(data.data) ? data.data : []);
       } catch (error) {
         console.error("Erro ao buscar pessoas", error);
       } finally {
