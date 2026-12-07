@@ -26,6 +26,12 @@ type SystemOverviewResult =
   | { status: "ok"; data: SystemOverview }
   | { status: "error" };
 
+/**
+ * A página depende do cookie `token` do usuário e dos dados do Ambrosio em
+ * tempo real, portanto nunca pode ser pré-renderizada no build.
+ */
+export const dynamic = "force-dynamic";
+
 const avisosUrl = `${AmbrosioBaseUrl}/avisos`;
 const systemOverviewUrl = `${AmbrosioBaseUrl}/dashboard`;
 

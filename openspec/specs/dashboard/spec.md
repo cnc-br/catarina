@@ -22,11 +22,15 @@ A página `/dashboard` SHALL, durante a renderização no servidor, requisitar `
 - **THEN** a página exibe um aviso de indisponibilidade dos dados do sistema e permanece funcional
 
 ### Requirement: Exibir cards de indicadores totais
-A seção "Dados do sistema" SHALL exibir um card para cada indicador do payload — pessoas, paróquias, dioceses, comunidades, equipes e carismas — mostrando o número total com rótulo em português e ícone correspondente, para todos os usuários autenticados. O total de usuários é exibido no card "Usuários por papel", não em um card de KPI próprio.
+A seção "Dados do sistema" SHALL exibir um card para cada indicador do payload — pessoas, irmãos (`membros`), paróquias, dioceses, comunidades, equipes e carismas — mostrando o número total com rótulo em português e ícone correspondente, para todos os usuários autenticados. O total de usuários é exibido no card "Usuários por papel", não em um card de KPI próprio.
 
-#### Scenario: Seis indicadores presentes
-- **WHEN** o payload contém `pessoas.total = 100`, `paroquias = 12`, `dioceses = 2`, `comunidades = 30`, `equipes = 8` e `carismas.total = 4`
-- **THEN** são exibidos seis cards com os valores 100, 12, 2, 30, 8 e 4, respectivamente
+#### Scenario: Sete indicadores presentes
+- **WHEN** o payload contém `pessoas.total = 100`, `membros = 1500`, `paroquias = 12`, `dioceses = 2`, `comunidades = 30`, `equipes = 8` e `carismas.total = 4`
+- **THEN** são exibidos sete cards com os valores 100, 1.500, 12, 2, 30, 8 e 4, respectivamente
+
+#### Scenario: Irmãos ao lado de pessoas
+- **WHEN** o payload contém `membros`
+- **THEN** o card "Irmãos" é exibido imediatamente após o card "Pessoas"
 
 #### Scenario: Total de usuários visível na distribuição
 - **WHEN** o payload contém `usuarios.total = 5`

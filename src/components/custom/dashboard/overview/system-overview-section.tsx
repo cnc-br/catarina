@@ -3,6 +3,7 @@ import {
   Flame,
   Home,
   MapPin,
+  UserRound,
   Users,
   UsersRound,
 } from "lucide-react";
@@ -93,6 +94,13 @@ export default function SystemOverviewSection({ data }: SystemOverviewProps) {
             ariaLabel={`Pessoas: ${plural(data.pessoas.ativas, "ativa", "ativas")} e ${plural(data.pessoas.inativas, "inativa", "inativas")}`}
           />
         </MetricCard>
+
+        <MetricCard
+          label="Irmãos"
+          value={formatNumber(data.membros)}
+          icon={UserRound}
+          detail={plural(data.comunidades, "comunidade", "comunidades")}
+        />
 
         <MetricCard
           label="Paróquias"

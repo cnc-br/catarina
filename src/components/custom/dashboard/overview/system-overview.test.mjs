@@ -12,6 +12,7 @@ const payloadCompleto = {
   paroquias: 12,
   dioceses: 2,
   comunidades: 30,
+  membros: 1500,
   equipes: 8,
   carismas: { total: 4, vinculos: 15 },
   usuarios: {
@@ -37,6 +38,7 @@ test("normaliza o payload completo do resumo", () => {
   assert.equal(overview.paroquias, 12);
   assert.equal(overview.dioceses, 2);
   assert.equal(overview.comunidades, 30);
+  assert.equal(overview.membros, 1500);
   assert.equal(overview.equipes, 8);
   assert.deepEqual(overview.carismas, { total: 4, vinculos: 15 });
   assert.equal(overview.usuarios.total, 5);
@@ -53,6 +55,7 @@ test("mantém totais zerados e evita divisão por zero", () => {
     paroquias: 0,
     dioceses: 0,
     comunidades: 0,
+    membros: 0,
     equipes: 0,
     carismas: { total: 0, vinculos: 0 },
     usuarios: {
@@ -78,6 +81,7 @@ test("preenche campos ausentes com zero e mantém os papéis conhecidos", () => 
     inativasPercent: 0,
   });
   assert.equal(overview.paroquias, 0);
+  assert.equal(overview.membros, 0);
   assert.deepEqual(overview.carismas, { total: 0, vinculos: 0 });
   assert.deepEqual(
     overview.usuarios.porPapel.map((role) => role.label),

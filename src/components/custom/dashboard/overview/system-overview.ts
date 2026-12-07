@@ -15,6 +15,7 @@ export type SystemOverviewPayload = {
   paroquias?: number | null;
   dioceses?: number | null;
   comunidades?: number | null;
+  membros?: number | null;
   equipes?: number | null;
   carismas?: {
     total?: number;
@@ -43,6 +44,7 @@ export type SystemOverview = {
   paroquias: number;
   dioceses: number;
   comunidades: number;
+  membros: number;
   equipes: number;
   carismas: {
     total: number;
@@ -65,6 +67,7 @@ const OVERVIEW_KEYS = [
   "paroquias",
   "dioceses",
   "comunidades",
+  "membros",
   "equipes",
   "carismas",
   "usuarios",
@@ -157,6 +160,7 @@ export function normalizeSystemOverview(
     paroquias: normalizeCount(payload.paroquias),
     dioceses: normalizeCount(payload.dioceses),
     comunidades: normalizeCount(payload.comunidades),
+    membros: normalizeCount(payload.membros),
     equipes: normalizeCount(payload.equipes),
     carismas: {
       total: normalizeCount(carismas.total),
