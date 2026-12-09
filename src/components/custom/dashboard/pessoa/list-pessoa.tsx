@@ -11,8 +11,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { isPessoaVisitante, type PessoaListagem } from "@/lib/pessoa-listagem";
+import type { PessoaListagem } from "@/lib/pessoa-listagem";
 import { removerAcento } from "@/lib/utils";
+import {
+  FuncaoParoquialPresbiteroEnum,
+  TituloEclesialBispoEnum,
+} from "neocatecumenal";
 import { CheckIcon, FolderSearch } from "lucide-react";
 import Link from "next/link";
 import { useState, useMemo } from "react";
@@ -20,6 +24,28 @@ import { useState, useMemo } from "react";
 type ListPessoaProps = {
   pessoas: PessoaListagem[];
 };
+
+const tituloEclesialLabel: Record<TituloEclesialBispoEnum, string> = {
+  [TituloEclesialBispoEnum.CARDEAL]: "Cardeal",
+  [TituloEclesialBispoEnum.BISPO]: "Bispo",
+};
+
+const funcaoParoquialLabel: Record<FuncaoParoquialPresbiteroEnum, string> = {
+  [FuncaoParoquialPresbiteroEnum.PAROCO]: "Pároco",
+  [FuncaoParoquialPresbiteroEnum.DIACONO]: "Diácono",
+  [FuncaoParoquialPresbiteroEnum.VIGARIO]: "Vigário",
+};
+
+function getDetalheUrl(pessoa: PessoaListagem) {
+  switch (pessoa.origem) {
+    case "BISPO":
+      return `/dashboard/bispos/${pessoa.id}`;
+    case "PRESBITERO":
+      return `/dashboard/presbiteros/${pessoa.id}`;
+    default:
+      return `/dashboard/pessoas/${pessoa.id}`;
+  }
+}
 
 export default function ListPessoa({ pessoas }: ListPessoaProps) {
   const [search, setSearch] = useState("");
@@ -76,42 +102,54 @@ export default function ListPessoa({ pessoas }: ListPessoaProps) {
               <TableCell>
                 <div className="font-semibold">{pessoa.nome}</div>
                 <div className="font-extralight italic">
-                  {isPessoaVisitante(pessoa)
-                    ? pessoa.descricao
-                    : pessoa.conhecidoPor}
+                  {pessoa.origem === "PESSOA" && pessoa.conhecidoPor}
+                  {pessoa.origem === "BISPO" &&
+                    (pessoa.tituloEclesial
+                      ? tituloEclesialLabel[pessoa.tituloEclesial]
+                      : "Bispo")}
+                  {pessoa.origem === "PRESBITERO" &&
+                    (pessoa.nomeConhecido ||
+                      (pessoa.funcaoParoquial
+                        ? funcaoParoquialLabel[pessoa.funcaoParoquial]
+                        : "Presbítero"))}
                 </div>
               </TableCell>
               <TableCell className="text-muted-foreground uppercase font-light">
-                {isPessoaVisitante(pessoa) ? (
+                {pessoa.origem === "PESSOA" ? (
+                  pessoa.situacaoReligiosa?.descricao
+                ) : pessoa.origem === "BISPO" ? (
                   <div className="flex flex-col gap-1">
-                    <span>
-                      {pessoa.tipo === "BISPO" ? "Bispo" : "Padre"} sem CPF
-                    </span>
-                    {(pessoa.paroquia || pessoa.diocese) && (
+                    <span>Bispo sem CPF</span>
+                    {pessoa.diocese && (
                       <span className="text-xs normal-case text-slate-600">
-                        {pessoa.paroquia
-                          ? `Paróquia: ${pessoa.paroquia.descricao}`
-                          : `Diocese: ${pessoa.diocese?.descricao}`}
+                        Diocese: {pessoa.diocese.descricao}
                       </span>
                     )}
                   </div>
                 ) : (
-                  pessoa.situacaoReligiosa.descricao
+                  <div className="flex flex-col gap-1">
+                    <span>Presbítero sem CPF</span>
+                    {pessoa.paroquia && (
+                      <span className="text-xs normal-case text-slate-600">
+                        Paróquia: {pessoa.paroquia.descricao}
+                      </span>
+                    )}
+                  </div>
                 )}
               </TableCell>
               <TableCell>
-                <CheckIcon />
-              </TableCell>
-              <TableCell>
-                {isPessoaVisitante(pessoa) ? (
-                  <Badge variant="secondary">Sem CPF</Badge>
+                {pessoa.origem === "PESSOA" ? (
+                  <CheckIcon />
                 ) : (
-                  <Link href={`/dashboard/pessoas/${pessoa.id}`}>
-                    <Button variant={"link"} size={"sm"}>
-                      Ver detalhes
-                    </Button>
-                  </Link>
+                  <Badge variant="secondary">Sem CPF</Badge>
                 )}
+              </TableCell>
+              <TableCell>
+                <Link href={getDetalheUrl(pessoa)}>
+                  <Button variant={"link"} size={"sm"}>
+                    Ver detalhes
+                  </Button>
+                </Link>
               </TableCell>
             </TableRow>
           ))}

@@ -1,10 +1,10 @@
 "use client";
 
+import BispoForm from "@/components/custom/dashboard/bispo/form-bispo";
 import PageSubtitle from "@/components/custom/dashboard/page-subtitle";
-import PessoaVisitanteForm from "@/components/custom/dashboard/pessoa/form-pessoa-visitante";
 import { SkeletonLoading } from "@/components/custom/ui/SkeletonLoading";
 import { BASE_URL } from "@/lib/utils";
-import { Diocese, Paroquia } from "neocatecumenal";
+import { Diocese } from "neocatecumenal";
 import { useEffect, useState } from "react";
 
 async function getLista<T>(endpoint: string): Promise<T[]> {
@@ -23,43 +23,32 @@ async function getLista<T>(endpoint: string): Promise<T[]> {
   return body.data;
 }
 
-export default function NovaPessoaVisitantePage() {
-  const [paroquias, setParoquias] = useState<Paroquia[]>([]);
+export default function NovoBispoPage() {
   const [dioceses, setDioceses] = useState<Diocese[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [erroParoquias, setErroParoquias] = useState<string | null>(null);
   const [erroDioceses, setErroDioceses] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
     const fetchData = async () => {
-      const [paroquiasResult, diocesesResult] = await Promise.allSettled([
-        getLista<Paroquia>("/api/ambrosio/paroquia"),
-        getLista<Diocese>("/api/ambrosio/diocese"),
-      ]);
+      try {
+        const lista = await getLista<Diocese>("/api/ambrosio/diocese");
 
-      if (cancelled) {
-        return;
+        if (!cancelled) {
+          setDioceses(lista);
+        }
+      } catch {
+        if (!cancelled) {
+          setErroDioceses(
+            "Não foi possível carregar as dioceses. Recarregue a página para tentar novamente.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
-
-      if (paroquiasResult.status === "fulfilled") {
-        setParoquias(paroquiasResult.value);
-      } else {
-        setErroParoquias(
-          "Não foi possível carregar as paróquias. Recarregue a página para tentar novamente.",
-        );
-      }
-
-      if (diocesesResult.status === "fulfilled") {
-        setDioceses(diocesesResult.value);
-      } else {
-        setErroDioceses(
-          "Não foi possível carregar as dioceses. Recarregue a página para tentar novamente.",
-        );
-      }
-
-      setIsLoading(false);
     };
 
     fetchData();
@@ -72,8 +61,8 @@ export default function NovaPessoaVisitantePage() {
   return (
     <div>
       <PageSubtitle
-        title="Cadastro de pessoa sem CPF"
-        subTitle="Padres e bispos visitantes"
+        title="Cadastro de bispo"
+        subTitle="Pessoa sem CPF"
         buttons={[
           {
             buttonText: "Voltar",
@@ -85,13 +74,11 @@ export default function NovaPessoaVisitantePage() {
       />
 
       {isLoading ? (
-        <SkeletonLoading mensagem="Carregando paróquias e dioceses ..." />
+        <SkeletonLoading mensagem="Carregando dioceses ..." />
       ) : (
-        <PessoaVisitanteForm
+        <BispoForm
           urlBase={BASE_URL}
-          paroquias={paroquias}
           dioceses={dioceses}
-          erroParoquias={erroParoquias}
           erroDioceses={erroDioceses}
         />
       )}
