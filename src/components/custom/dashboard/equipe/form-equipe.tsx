@@ -18,10 +18,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/use-toast";
 import { useRouter } from "next/navigation";
-import { CarismaEquipe, Equipe, TipoEquipe } from "neocatecumenal";
+import {
+  CarismaEquipe,
+  Equipe,
+  TipoCarismaEnum,
+  TipoEquipe,
+} from "neocatecumenal";
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -75,6 +79,15 @@ export default function EquipeForm({
   const removerPessoaEquipe = (id: number) => {
     setSelectedCarismas(selectedCarismas.filter((c) => c.id !== id));
   };
+
+  const TIPO_CARISMA_LABEL: Record<TipoCarismaEnum, string> = {
+    [TipoCarismaEnum.PRIMITIVO]: "Primitivo",
+    [TipoCarismaEnum.SERVICO]: "Serviço",
+    [TipoCarismaEnum.VINCULADO]: "Vinculado",
+  };
+
+  const rotuloTipoCarisma = (tipo: TipoCarismaEnum) =>
+    TIPO_CARISMA_LABEL[tipo] ?? tipo;
 
   const formSchema = z.object({
     descricao: z
@@ -177,7 +190,7 @@ export default function EquipeForm({
   };
 
   return (
-    <div className="max-w-md mx-auto sm:mt-8">
+    <div className="max-w-xl mx-auto sm:mt-8">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(handleFormSubmit)}
@@ -241,31 +254,6 @@ export default function EquipeForm({
               </FormItem>
             )}
           />
-
-          {/* Campo de Catequistas Selecionados */}
-          <div className="mt-6">
-            <FormLabel>Catequistas Selecionados</FormLabel>
-            <div className="flex flex-wrap gap-2 mt-2 p-3 bg-gray-100 dark:bg-gray-800 rounded-md min-h-10">
-              {selectedCarismas.length > 0 ? (
-                selectedCarismas.map((catequista) => (
-                  <Badge key={catequista.id} variant="secondary">
-                    {catequista.pessoa.nome}
-                    <button
-                      type="button"
-                      onClick={() => removerPessoaEquipe(catequista.id)}
-                      className="ml-1 hover:text-red-500"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                ))
-              ) : (
-                <span className="text-gray-500 dark:text-gray-400 text-sm">
-                  Nenhum catequista selecionado
-                </span>
-              )}
-            </div>
-          </div>
 
           {/* Tabela de Catequistas Disponíveis */}
           <div className="mt-6">
@@ -358,6 +346,59 @@ export default function EquipeForm({
               "Salvar"
             )}
           </Button>
+
+          {/* Tabela de Catequistas Selecionados */}
+          <div className="mt-6">
+            <FormLabel>Catequistas selecionados</FormLabel>
+            <div className="border rounded-md mt-2">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Nome</TableHead>
+                    <TableHead>Casal</TableHead>
+                    <TableHead>Carisma</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead className="w-20 text-center">Remover</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {selectedCarismas.length > 0 ? (
+                    selectedCarismas.map((catequista) => (
+                      <TableRow key={catequista.id}>
+                        <TableCell>{catequista.pessoa.nome}</TableCell>
+                        <TableCell>
+                          {catequista.pessoa.casal ? "Sim" : "Não"}
+                        </TableCell>
+                        <TableCell>{catequista.carisma.descricao}</TableCell>
+                        <TableCell>
+                          {rotuloTipoCarisma(catequista.carisma.tipo)}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => removerPessoaEquipe(catequista.id)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={5}
+                        className="text-center text-gray-500"
+                      >
+                        Nenhum catequista selecionado
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
         </form>
       </Form>
     </div>
