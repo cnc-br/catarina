@@ -1,0 +1,108 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Listar paróquias no formulário de equipe
+O formulário de criação e edição de equipe SHALL carregar `GET /api/ambrosio/paroquia` e exibir uma tabela com todas as paróquias retornadas, mostrando ao menos `descricao` e a diocese, com um controle de seleção por linha.
+
+#### Scenario: Lista de paróquias carregada
+- **WHEN** o usuário acessa `/dashboard/equipes/novo` ou abre a edição de uma equipe
+- **THEN** o formulário exibe uma tabela com todas as paróquias retornadas pelo proxy
+
+#### Scenario: Nenhuma paróquia disponível
+- **WHEN** o proxy responde com uma lista vazia de paróquias
+- **THEN** a tabela exibe uma mensagem de estado vazio
+
+#### Scenario: Falha ao carregar paróquias
+- **WHEN** a consulta de paróquias falha
+- **THEN** o formulário exibe um aviso de erro e impede o salvamento até que a lista seja carregada
+
+### Requirement: Exibir cidade e estado na tabela de paróquias
+A tabela de paróquias do formulário e do detalhe SHALL exibir a cidade e o estado (UF) de cada paróquia, usando `endereco.cidade.nome` e `endereco.cidade.estado.sigla`; quando o endereço não estiver disponível, SHALL exibir "Não informada".
+
+#### Scenario: Paróquia com cidade e UF
+- **WHEN** uma paróquia possui `endereco.cidade.nome = "São Paulo"` e `endereco.cidade.estado.sigla = "SP"`
+- **THEN** a tabela exibe "São Paulo/SP" na coluna de cidade e estado
+
+#### Scenario: Paróquia sem cidade ou UF
+- **WHEN** uma paróquia não possui cidade ou estado no endereço
+- **THEN** a tabela exibe "Não informada" na coluna de cidade e estado
+
+### Requirement: Tipografia e largura da tabela de paróquias
+A tabela de paróquias SHALL usar `text-sm`, e o formulário de equipe SHALL ter largura ampliada para acomodar as colunas de paróquia, cidade/UF, diocese e seleção sem truncar os dados.
+
+#### Scenario: Tabela com text-sm
+- **WHEN** a tabela de paróquias é renderizada
+- **THEN** ela usa a classe de tipografia `text-sm`
+
+#### Scenario: Formulário ampliado
+- **WHEN** o formulário de equipe é renderizado
+- **THEN** o container do formulário tem largura maior que a anterior para acomodar a tabela
+
+### Requirement: Selecionar e remover paróquias atendidas
+O formulário SHALL permitir marcar e desmarcar paróquias na tabela, refletindo a seleção visualmente, e SHALL exigir ao menos uma paróquia selecionada para permitir o salvamento.
+
+#### Scenario: Selecionar paróquia
+- **WHEN** o usuário marca uma paróquia na tabela
+- **THEN** a paróquia passa a fazer parte da seleção que será enviada no submit
+
+#### Scenario: Desmarcar paróquia
+- **WHEN** o usuário desmarca uma paróquia previamente selecionada
+- **THEN** a paróquia deixa de fazer parte da seleção
+
+#### Scenario: Nenhuma paróquia selecionada
+- **WHEN** o usuário tenta salvar sem nenhuma paróquia marcada
+- **THEN** o formulário exibe uma mensagem de validação e não envia a requisição
+
+### Requirement: Enviar paróquias no payload de criação e edição
+O submit SHALL enviar `paroquias` como array de ids numéricos das paróquias selecionadas em `POST /api/ambrosio/equipe` e `PATCH /api/ambrosio/equipe/:id`, mantendo os demais campos existentes.
+
+#### Scenario: Criação com paróquias selecionadas
+- **WHEN** o usuário cria uma equipe com uma ou mais paróquias marcadas
+- **THEN** o payload enviado inclui `paroquias` com os ids numéricos selecionados
+
+#### Scenario: Edição com paróquias selecionadas
+- **WHEN** o usuário edita uma equipe e submete a seleção atual de paróquias
+- **THEN** o `PATCH` envia `paroquias` com o conjunto completo de ids selecionados
+
+#### Scenario: Erro do backend ao salvar paróquias
+- **WHEN** o backend responde `400`, `403` ou `404` por causa das paróquias enviadas
+- **THEN** o formulário exibe a mensagem retornada e mantém os dados preenchidos
+
+### Requirement: Pré-selecionar paróquias na edição
+Ao abrir a edição, o formulário SHALL inicializar a seleção com os ids de `equipe.paroquias` retornados por `GET /api/ambrosio/equipe/:id`; equipes legadas sem vínculo SHALL iniciar sem seleção e exigir ao menos uma paróquia.
+
+#### Scenario: Equipe com paróquias vinculadas
+- **WHEN** o usuário abre a edição de uma equipe que possui paróquias
+- **THEN** as paróquias vinculadas aparecem marcadas na tabela
+
+#### Scenario: Equipe sem paróquias vinculadas
+- **WHEN** o usuário abre a edição de uma equipe legada sem paróquias
+- **THEN** nenhuma paróquia aparece marcada e o salvamento fica bloqueado até a seleção de ao menos uma
+
+### Requirement: Exibir paróquias atendidas no detalhe da equipe
+A página `/dashboard/equipes/[id]` SHALL exibir uma tabela somente leitura com as paróquias atendidas pela equipe, usando `equipe.paroquias`; quando não houver vínculos, SHALL exibir um estado vazio.
+
+#### Scenario: Detalhe com paróquias
+- **WHEN** a equipe possui paróquias vinculadas
+- **THEN** a página de detalhe lista as descrições das paróquias atendidas
+
+#### Scenario: Detalhe sem paróquias
+- **WHEN** a equipe não possui paróquias vinculadas
+- **THEN** a página de detalhe exibe uma mensagem de estado vazio na tabela de paróquias
+
+### Requirement: Preservar o fluxo de catequistas
+A inclusão da seleção de paróquias SHALL preservar a busca, adição e remoção de catequistas, o envio de `pessoasComCarismaEquipeId`, a tabela de catequistas selecionados abaixo do botão Salvar e, na edição, SHALL inicializar a seleção de catequistas a partir de `equipe.pessoas`.
+
+#### Scenario: Catequistas e paróquias no mesmo submit
+- **WHEN** o usuário seleciona catequistas e paróquias e submete o formulário
+- **THEN** o payload inclui tanto `pessoasComCarismaEquipeId` quanto `paroquias`
+
+#### Scenario: Tabela de catequistas selecionados mantida
+- **WHEN** a tabela de paróquias é adicionada ao formulário
+- **THEN** a tabela de catequistas selecionados continua posicionada abaixo do botão Salvar
+
+#### Scenario: Edição preserva catequistas existentes
+- **WHEN** o usuário abre a edição de uma equipe que possui catequistas e salva a seleção de paróquias
+- **THEN** a tabela de catequistas selecionados é preenchida com os catequistas da equipe
+- **AND** o `PATCH` mantém em `pessoasComCarismaEquipeId` os ids dos catequistas existentes

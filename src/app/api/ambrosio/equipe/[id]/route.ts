@@ -58,6 +58,7 @@ export async function PATCH(
     observacao: data.observacao,
     tipoEquipeId: parseInt(data.tipoEquipe),
     pessoas: data.pessoasComCarismaEquipeId.map((id: number) => ({ id })),
+    paroquias: data.paroquias,
   };
 
   const { id } = await params;

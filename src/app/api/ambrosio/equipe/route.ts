@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     observacao: reqBody.observacao,
     tipoEquipeId: parseInt(reqBody.tipoEquipe),
     pessoas: reqBody.pessoasComCarismaEquipeId.map((id: number) => ({ id })),
+    paroquias: reqBody.paroquias,
   };
 
   const res = await fetch(url, {

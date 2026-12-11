@@ -7,7 +7,8 @@ import { BASE_URL } from "@/lib/utils";
 import { useEquipeConfigurations } from "@/hooks/useEquipeConfigurations";
 
 export default function NovaEquipePage() {
-  const { tiposDeEquipe, carismaEquipe, isLoading } = useEquipeConfigurations();
+  const { tiposDeEquipe, carismaEquipe, paroquias, isLoading, error } =
+    useEquipeConfigurations();
 
   return (
     <div>
@@ -31,6 +32,8 @@ export default function NovaEquipePage() {
           urlBase={BASE_URL}
           equipe={undefined}
           pessoasComCarismaEquipe={carismaEquipe}
+          paroquias={paroquias}
+          erroParoquias={error?.message ?? null}
         />
       )}
     </div>
