@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getCidadeLabel } from "@/lib/clero";
 import { BASE_URL } from "@/lib/utils";
 import { Equipe } from "neocatecumenal";
 import { useParams, useRouter } from "next/navigation";
@@ -36,7 +37,8 @@ export default function EditarEquipePage() {
   const [equipe, setEquipe] = useState<Equipe>();
   const [editar, setEditar] = useState<boolean>(false);
   const [redirectNotFound, setRedirectNotFound] = useState<boolean>(false);
-  const { tiposDeEquipe, carismaEquipe, isLoading } = useEquipeConfigurations();
+  const { tiposDeEquipe, carismaEquipe, paroquias, isLoading, error } =
+    useEquipeConfigurations();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -156,6 +158,51 @@ export default function EditarEquipePage() {
                 </Button>
               </CardFooter>
             </Card>
+
+            <Card className="mt-4">
+              <CardHeader>
+                <CardTitle>Paróquias atendidas</CardTitle>
+                <CardDescription>
+                  Paróquias em que esta equipe atua
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table className="text-sm">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Paróquia</TableHead>
+                      <TableHead>Cidade/UF</TableHead>
+                      <TableHead>Diocese</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {equipe.paroquias && equipe.paroquias.length > 0 ? (
+                      equipe.paroquias.map((paroquia) => (
+                        <TableRow key={paroquia.id}>
+                          <TableCell>{paroquia.descricao}</TableCell>
+                          <TableCell>
+                            {getCidadeLabel(paroquia.endereco) ||
+                              "Não informada"}
+                          </TableCell>
+                          <TableCell>
+                            {paroquia.diocese?.descricao ?? "Não informada"}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell
+                          colSpan={3}
+                          className="text-center text-gray-500"
+                        >
+                          Nenhuma paróquia vinculada
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
           </div>
         </div>
       )}
@@ -166,6 +213,8 @@ export default function EditarEquipePage() {
           equipe={equipe}
           pessoasComCarismaEquipe={carismaEquipe}
           tiposDeEquipe={tiposDeEquipe}
+          paroquias={paroquias}
+          erroParoquias={error?.message ?? null}
         />
       )}
     </div>

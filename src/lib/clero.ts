@@ -38,7 +38,7 @@ export const tipoTelefoneOptions = Object.values(TipoTelefoneEnum).map(
   (value) => ({ value, label: tipoTelefoneLabel[value] }),
 );
 
-function getCidadeLabel(endereco?: {
+export function getCidadeLabel(endereco?: {
   cidade?: { nome?: string; estado?: { sigla?: string } };
 }) {
   const cidade = endereco?.cidade;

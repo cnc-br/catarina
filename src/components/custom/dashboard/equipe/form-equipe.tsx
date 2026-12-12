@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Form,
   FormControl,
@@ -19,10 +20,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
+import { getCidadeLabel } from "@/lib/clero";
 import { useRouter } from "next/navigation";
 import {
   CarismaEquipe,
   Equipe,
+  Paroquia,
   TipoCarismaEnum,
   TipoEquipe,
 } from "neocatecumenal";
@@ -43,6 +46,8 @@ type EquipeFormProps = {
   equipe?: Equipe;
   tiposDeEquipe: TipoEquipe[];
   pessoasComCarismaEquipe: CarismaEquipe[];
+  paroquias: Paroquia[];
+  erroParoquias?: string | null;
 };
 
 export default function EquipeForm({
@@ -50,11 +55,28 @@ export default function EquipeForm({
   equipe,
   tiposDeEquipe,
   pessoasComCarismaEquipe,
+  paroquias,
+  erroParoquias,
 }: EquipeFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedCarismas, setSelectedCarismas] = useState<CarismaEquipe[]>([]);
+  const [selectedCarismas, setSelectedCarismas] = useState<CarismaEquipe[]>(
+    () => {
+      if (!equipe) {
+        return [];
+      }
+
+      const equipePessoaIds = new Set(equipe.pessoas.map((pessoa) => pessoa.id));
+
+      return pessoasComCarismaEquipe.filter((carisma) =>
+        equipePessoaIds.has(carisma.pessoa.id),
+      );
+    },
+  );
+  const [selectedParoquias, setSelectedParoquias] = useState<number[]>(
+    () => equipe?.paroquias?.map((paroquia) => paroquia.id) ?? [],
+  );
   const [searchCarismaEquipe, setSearchCarismaEquipe] = useState("");
 
   const equipesCarismaOrdenados = [...pessoasComCarismaEquipe].sort((a, b) =>
@@ -78,6 +100,14 @@ export default function EquipeForm({
 
   const removerPessoaEquipe = (id: number) => {
     setSelectedCarismas(selectedCarismas.filter((c) => c.id !== id));
+  };
+
+  const toggleParoquia = (id: number) => {
+    setSelectedParoquias((current) =>
+      current.includes(id)
+        ? current.filter((paroquiaId) => paroquiaId !== id)
+        : [...current, id],
+    );
   };
 
   const TIPO_CARISMA_LABEL: Record<TipoCarismaEnum, string> = {
@@ -112,15 +142,28 @@ export default function EquipeForm({
     },
   });
 
+  type SubmitValues = z.infer<typeof formSchema> & { paroquias: number[] };
+
   const handleFormSubmit = (baseValues: z.infer<typeof formSchema>) => {
-    const values = {
+    if (selectedParoquias.length === 0) {
+      toast({
+        title: "Selecione ao menos uma paróquia",
+        variant: "destructive",
+        description:
+          "A equipe precisa estar vinculada a pelo menos uma paróquia.",
+      });
+      return;
+    }
+
+    const values: SubmitValues = {
       ...baseValues,
       pessoasComCarismaEquipeId: selectedCarismas.map((c) => c.pessoa.id),
+      paroquias: selectedParoquias,
     };
     return handleSubmit(values);
   };
 
-  const handleSubmit = async (values: z.infer<typeof formSchema>) => {
+  const handleSubmit = async (values: SubmitValues) => {
     setIsLoading(true);
 
     let url = `${urlBase}/api/ambrosio/equipe`;
@@ -190,7 +233,7 @@ export default function EquipeForm({
   };
 
   return (
-    <div className="max-w-xl mx-auto sm:mt-8">
+    <div className="max-w-3xl mx-auto sm:mt-8">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(handleFormSubmit)}
@@ -254,6 +297,69 @@ export default function EquipeForm({
               </FormItem>
             )}
           />
+
+          {erroParoquias && (
+            <Alert variant="destructive" className="mt-4">
+              <AlertTitle>Erro ao carregar as paróquias</AlertTitle>
+              <AlertDescription>{erroParoquias}</AlertDescription>
+            </Alert>
+          )}
+
+          <div className="mt-6">
+            <FormLabel>Paróquias atendidas</FormLabel>
+            <div className="border rounded-md mt-2">
+              <Table className="text-sm">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Paróquia</TableHead>
+                    <TableHead>Cidade/UF</TableHead>
+                    <TableHead>Diocese</TableHead>
+                    <TableHead className="w-24 text-center">
+                      Selecionar
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paroquias.length > 0 ? (
+                    paroquias.map((paroquia) => (
+                      <TableRow key={paroquia.id}>
+                        <TableCell>{paroquia.descricao}</TableCell>
+                        <TableCell>
+                          {getCidadeLabel(paroquia.endereco) || "Não informada"}
+                        </TableCell>
+                        <TableCell>
+                          {paroquia.diocese?.descricao ?? "Não informada"}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <input
+                            type="checkbox"
+                            aria-label={`Selecionar ${paroquia.descricao}`}
+                            checked={selectedParoquias.includes(paroquia.id)}
+                            onChange={() => toggleParoquia(paroquia.id)}
+                            className="h-4 w-4 accent-primary"
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={4}
+                        className="text-center text-gray-500"
+                      >
+                        Nenhuma paróquia disponível
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+            {selectedParoquias.length === 0 && !erroParoquias && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                Selecione ao menos uma paróquia atendida pela equipe.
+              </p>
+            )}
+          </div>
 
           {/* Tabela de Catequistas Disponíveis */}
           <div className="mt-6">
@@ -329,7 +435,10 @@ export default function EquipeForm({
             </div>
           </div>
 
-          <Button type="submit" disabled={isLoading}>
+          <Button
+            type="submit"
+            disabled={isLoading || Boolean(erroParoquias)}
+          >
             {isLoading ? (
               equipe ? (
                 <>
