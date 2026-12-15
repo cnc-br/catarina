@@ -191,7 +191,7 @@ export default function EditarComunidadePage({
                       <ul className="mt-1 list-disc pl-5">
                         {carisma.pessoas.map((pessoa) => (
                           <li key={pessoa.id}>
-                            {pessoa.conjugue ? (
+                            {pessoa.conjuge ? (
                               <>
                                 <Link
                                   href={`/dashboard/pessoas/${pessoa.id}`}
@@ -201,10 +201,10 @@ export default function EditarComunidadePage({
                                 </Link>
                                 {" e "}
                                 <Link
-                                  href={`/dashboard/pessoas/${pessoa.conjugue.id}`}
+                                  href={`/dashboard/pessoas/${pessoa.conjuge.id}`}
                                   className="text-blue-600 hover:underline"
                                 >
-                                  {pessoa.conjugue.nome}
+                                  {pessoa.conjuge.nome}
                                 </Link>
                               </>
                             ) : (

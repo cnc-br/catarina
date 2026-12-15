@@ -20,32 +20,32 @@ import {
 import { useEffect, useState } from "react";
 
 type ComboboxCasalProps = {
-  conjugue: string;
-  onSelect: (conjugue: number) => void;
+  conjuge: string;
+  onSelect: (conjuge: number) => void;
 };
 
-interface IConjugue {
+interface IConjuge {
   id: number;
   nome: string;
 }
 
-export function ComboboxCasal({ conjugue, onSelect }: ComboboxCasalProps) {
+export function ComboboxCasal({ conjuge, onSelect }: ComboboxCasalProps) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [selected, setSelected] = useState(0);
-  const [conjugues, setConjugues] = useState<IConjugue[]>([]);
-  const sexo = conjugue === "marido" ? "M" : "F";
+  const [conjuges, setConjuges] = useState<IConjuge[]>([]);
+  const sexo = conjuge === "marido" ? "M" : "F";
 
   useEffect(() => {
     const fetchData = async () => {
-      async function getConjugues() {
+      async function getConjuges() {
         const res = await fetch(
-          `${BASE_URL}/api/ambrosio/pessoa/conjugue?sexo=${sexo}`
+          `${BASE_URL}/api/ambrosio/pessoa/conjuge?sexo=${sexo}`
         );
         return res.json();
       }
-      const data = await getConjugues();
-      setConjugues(data);
+      const data = await getConjuges();
+      setConjuges(data);
     };
     fetchData();
   }, [sexo]);
@@ -60,18 +60,18 @@ export function ComboboxCasal({ conjugue, onSelect }: ComboboxCasalProps) {
           className="w-73.75"
         >
           {value
-            ? conjugues.find((con) => con.nome === value)?.nome
-            : `Conjugue - ${conjugue}`}
+            ? conjuges.find((con) => con.nome === value)?.nome
+            : `Cônjuge - ${conjuge}`}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-73.75 p-0">
         <Command>
-          <CommandInput placeholder={`Carregando ${conjugue} ...`} />
+          <CommandInput placeholder={`Carregando ${conjuge} ...`} />
           <CommandList>
-            <CommandEmpty>Nenhum {conjugue} encontrado ...</CommandEmpty>
+            <CommandEmpty>Nenhum {conjuge} encontrado ...</CommandEmpty>
             <CommandGroup>
-              {conjugues.map((con) => (
+              {conjuges.map((con) => (
                 <CommandItem
                   key={con.id}
                   value={con.nome}

@@ -139,8 +139,8 @@ export default function EditarEquipePage() {
                             {pessoa.conhecidoPor
                               ? `(${pessoa.conhecidoPor})`
                               : ""}{" "}
-                            {pessoa.conjugue
-                              ? ` e ${pessoa.conjugue.nome}`
+                            {pessoa.conjuge
+                              ? ` e ${pessoa.conjuge.nome}`
                               : ""}
                           </Button>
                         </TableCell>
