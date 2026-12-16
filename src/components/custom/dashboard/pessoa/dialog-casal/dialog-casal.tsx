@@ -17,35 +17,35 @@ import { useToast } from "@/components/ui/use-toast";
 type DialogProps = {
   sexo: string;
   pessoaId: number;
-  onConjugueVinculado?: () => void;
+  onConjugeVinculado?: () => void;
 };
 
 export function DialogPessoaCasada({
   sexo,
   pessoaId,
-  onConjugueVinculado,
+  onConjugeVinculado,
 }: DialogProps) {
   const { toast } = useToast();
-  const conjugue = sexo === "MASCULINO" ? "esposa" : "marido";
+  const conjuge = sexo === "MASCULINO" ? "esposa" : "marido";
 
-  const [selectedConjugue, setSelectedConjugue] = useState<number>(0);
+  const [selectedConjuge, setSelectedConjuge] = useState<number>(0);
   const [vinculado, setVinculado] = useState<boolean>(false);
 
-  const handleSelectConjugue = (conjugue: number) => {
-    setSelectedConjugue(conjugue);
+  const handleSelectConjuge = (conjuge: number) => {
+    setSelectedConjuge(conjuge);
   };
 
-  const vincularConjugue = async (conjugueId: number) => {
+  const vincularConjuge = async (conjugeId: number) => {
     setVinculado(true);
 
-    const response = await fetch(`${BASE_URL}/api/ambrosio/pessoa/conjugue`, {
+    const response = await fetch(`${BASE_URL}/api/ambrosio/pessoa/conjuge`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         pessoaId,
-        conjugueId,
+        conjugeId,
       }),
     });
 
@@ -55,9 +55,9 @@ export function DialogPessoaCasada({
       toast({
         title: `Casal foi vinculado!`,
         variant: "default",
-        description: `${conjugue} vinculado com sucesso.`,
+        description: `${conjuge} vinculado com sucesso.`,
       });
-      onConjugueVinculado?.();
+      onConjugeVinculado?.();
     } else {
       setVinculado(false);
       toast({
@@ -72,35 +72,35 @@ export function DialogPessoaCasada({
     <Dialog>
       <DialogTrigger asChild>
         <Button onClick={() => setVinculado(false)} variant="outline">
-          Vincular {conjugue}
+          Vincular {conjuge}
         </Button>
       </DialogTrigger>
       <DialogContent className="">
         <DialogHeader>
-          <DialogTitle>Vincular {conjugue}</DialogTitle>
+          <DialogTitle>Vincular {conjuge}</DialogTitle>
           <DialogDescription className="">
             <span className="font-semibold text-amber-600">Atenção:</span> a
             listagem é baseada no sexo e estado civil. Caso o nome não aparecer,
-            verifique se o conjugue foi cadastrado corretamente.
+            verifique se o cônjuge foi cadastrado corretamente.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="name" className="text-right">
-              {conjugue.toUpperCase()}
+              {conjuge.toUpperCase()}
             </Label>
             <ComboboxCasal
-              conjugue={conjugue}
-              onSelect={handleSelectConjugue}
+              conjuge={conjuge}
+              onSelect={handleSelectConjuge}
             />
           </div>
         </div>
         <DialogFooter>
           <Button
             variant={vinculado ? "default" : "secondary"}
-            onClick={() => vincularConjugue(selectedConjugue)}
+            onClick={() => vincularConjuge(selectedConjuge)}
           >
-            {vinculado ? "Casal vinculado!" : `Vicular ${conjugue}`}
+            {vinculado ? "Casal vinculado!" : `Vicular ${conjuge}`}
           </Button>
         </DialogFooter>
       </DialogContent>

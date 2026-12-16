@@ -74,11 +74,11 @@ export async function GET(
   };
 
   // Adicionar cônjuge se existir
-  if (data.conjugue) {
-    payload.conjugue = {
-      id: data.conjugue.id,
-      nome: data.conjugue.nome,
-      externalId: data.conjugue.externalId,
+  if (data.conjuge) {
+    payload.conjuge = {
+      id: data.conjuge.id,
+      nome: data.conjuge.nome,
+      externalId: data.conjuge.externalId,
     };
   }
 
@@ -111,11 +111,11 @@ export async function PATCH(
   }
 
   // Adicionar cônjuge se existir
-  if (data.conjugue) {
-    pessoa.conjugue = {
-      id: data.conjugue.id,
-      nome: data.conjugue.nome,
-      externalId: data.conjugue.externalId,
+  if (data.conjuge) {
+    pessoa.conjuge = {
+      id: data.conjuge.id,
+      nome: data.conjuge.nome,
+      externalId: data.conjuge.externalId,
     };
   }
 

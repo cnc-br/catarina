@@ -321,19 +321,19 @@ export default function EditarPessoaPage({
           {pessoa.estadoCivil === "CASADO" && (
             <Card className="flex flex-col h-full">
               <CardHeader>
-                <CardTitle>Conjugue</CardTitle>
+                <CardTitle>Cônjuge</CardTitle>
                 <CardDescription>
                   {pessoa.nome} é
                   {pessoa.sexo === "MASCULINO" ? " casado com" : " casada com"}
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex-1">
-                {pessoa.conjugue ? (
+                {pessoa.conjuge ? (
                   <Link
                     className="text-2xl font-semibold underline decoration-sky-500"
-                    href={`/dashboard/pessoas/${pessoa.conjugue.id}`}
+                    href={`/dashboard/pessoas/${pessoa.conjuge.id}`}
                   >
-                    {pessoa.conjugue.nome}
+                    {pessoa.conjuge.nome}
                   </Link>
                 ) : (
                   <div className="space-y-1.5">
@@ -350,11 +350,11 @@ export default function EditarPessoaPage({
                 )}
               </CardContent>
               <CardFooter className="mt-auto">
-                {!pessoa.conjugue && (
+                {!pessoa.conjuge && (
                   <DialogPessoaCasada
                     sexo={pessoa.sexo}
                     pessoaId={pessoa.id}
-                    onConjugueVinculado={recarregarPessoa}
+                    onConjugeVinculado={recarregarPessoa}
                   />
                 )}
               </CardFooter>

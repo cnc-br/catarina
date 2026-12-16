@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
-  const res = await fetch(`${url}/conjugue?sexo=${sexo}`, {
+  const res = await fetch(`${url}/conjuge?sexo=${sexo}`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
