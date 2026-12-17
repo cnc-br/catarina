@@ -32,6 +32,8 @@ const ROLE_DOT_CLASSES = [
   "bg-muted-foreground/40",
 ];
 
+const ETAPA_DOT_CLASSES = ["bg-chart-1", "bg-chart-2", "bg-chart-3"];
+
 export default function SystemOverviewSection({ data }: SystemOverviewProps) {
   const pessoasSegments = [
     {
@@ -58,6 +60,21 @@ export default function SystemOverviewSection({ data }: SystemOverviewProps) {
     }),
   );
 
+  const etapaRows: DistributionRow[] = data.etapasPorParte.map(
+    (parte, index) => ({
+      label: parte.label,
+      value: parte.value,
+      percent: parte.percent,
+      dotClassName: ETAPA_DOT_CLASSES[index] ?? "bg-chart-3",
+      muted: parte.value === 0,
+    }),
+  );
+
+  const totalEtapas = data.etapasPorParte.reduce(
+    (sum, parte) => sum + parte.value,
+    0,
+  );
+
   const generatedAt = new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",
     timeStyle: "short",
@@ -82,18 +99,26 @@ export default function SystemOverviewSection({ data }: SystemOverviewProps) {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <MetricCard
           label="Pessoas"
           value={formatNumber(data.pessoas.total)}
           icon={Users}
           detail={`${formatNumber(data.pessoas.ativas)} ativas · ${formatNumber(data.pessoas.inativas)} inativas`}
+          className="col-span-2"
         >
           <StackedDistributionBar
             segments={pessoasSegments}
             ariaLabel={`Pessoas: ${plural(data.pessoas.ativas, "ativa", "ativas")} e ${plural(data.pessoas.inativas, "inativa", "inativas")}`}
           />
         </MetricCard>
+
+        <MetricCard
+          label="Carismas"
+          value={formatNumber(data.carismas.total)}
+          icon={Flame}
+          detail={plural(data.carismas.vinculos, "vínculo", "vínculos")}
+        />
 
         <MetricCard
           label="Irmãos"
@@ -129,16 +154,16 @@ export default function SystemOverviewSection({ data }: SystemOverviewProps) {
           icon={UsersRound}
           detail={plural(data.comunidades, "comunidade", "comunidades")}
         />
-
-        <MetricCard
-          label="Carismas"
-          value={formatNumber(data.carismas.total)}
-          icon={Flame}
-          detail={plural(data.carismas.vinculos, "vínculo", "vínculos")}
-        />
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
+        <DistributionCard
+          title="Etapas por parte"
+          description={`${plural(totalEtapas, "etapa", "etapas")} de formação no total`}
+        >
+          <DistributionRows rows={etapaRows} />
+        </DistributionCard>
+
         <DistributionCard
           title="Pessoas por situação"
           description="Distribuição entre cadastros ativos e inativos"

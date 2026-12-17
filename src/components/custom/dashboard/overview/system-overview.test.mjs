@@ -23,6 +23,11 @@ const payloadCompleto = {
       NAO_IDENTIFICADO: 0,
     },
   },
+  parteEtapa: {
+    PRE_CATECUMENATO: 2,
+    CATECUMENATO: 3,
+    ELEICAO: 1,
+  },
 };
 
 test("normaliza o payload completo do resumo", () => {
@@ -47,6 +52,11 @@ test("normaliza o payload completo do resumo", () => {
     { label: "SECRETARIA_PAROQUIA", value: 2, percent: 40 },
     { label: "NAO_IDENTIFICADO", value: 0, percent: 0 },
   ]);
+  assert.deepEqual(overview.etapasPorParte, [
+    { label: "Pré-catecumenato", value: 2, percent: 33 },
+    { label: "Catecumenato", value: 3, percent: 50 },
+    { label: "Eleição", value: 1, percent: 17 },
+  ]);
 });
 
 test("mantém totais zerados e evita divisão por zero", () => {
@@ -62,12 +72,19 @@ test("mantém totais zerados e evita divisão por zero", () => {
       total: 0,
       porPapel: { ADMIN: 0, SECRETARIA_PAROQUIA: 0, NAO_IDENTIFICADO: 0 },
     },
+    parteEtapa: {
+      PRE_CATECUMENATO: 0,
+      CATECUMENATO: 0,
+      ELEICAO: 0,
+    },
   });
 
   assert.equal(overview.pessoas.ativasPercent, 0);
   assert.equal(overview.pessoas.inativasPercent, 0);
   assert.equal(overview.usuarios.total, 0);
   assert.ok(overview.usuarios.porPapel.every((role) => role.percent === 0));
+  assert.ok(overview.etapasPorParte.every((parte) => parte.percent === 0));
+  assert.ok(overview.etapasPorParte.every((parte) => parte.value === 0));
 });
 
 test("preenche campos ausentes com zero e mantém os papéis conhecidos", () => {
@@ -87,6 +104,23 @@ test("preenche campos ausentes com zero e mantém os papéis conhecidos", () => 
     overview.usuarios.porPapel.map((role) => role.label),
     ["ADMIN", "SECRETARIA_PAROQUIA", "NAO_IDENTIFICADO"],
   );
+  assert.deepEqual(
+    overview.etapasPorParte.map((parte) => parte.label),
+    ["Pré-catecumenato", "Catecumenato", "Eleição"],
+  );
+  assert.ok(overview.etapasPorParte.every((parte) => parte.value === 0));
+});
+
+test("preenche parte ausente com zero mantendo a ordem das três partes", () => {
+  const overview = normalizeSystemOverview({
+    parteEtapa: { PRE_CATECUMENATO: 2, CATECUMENATO: 0 },
+  });
+
+  assert.deepEqual(overview.etapasPorParte, [
+    { label: "Pré-catecumenato", value: 2, percent: 100 },
+    { label: "Catecumenato", value: 0, percent: 0 },
+    { label: "Eleição", value: 0, percent: 0 },
+  ]);
 });
 
 test("adiciona papéis extras depois dos conhecidos em ordem alfabética", () => {
@@ -132,6 +166,10 @@ test("ignora percentuais quando o total é zero mesmo com valores informados", (
 test("extrai o payload direto ou embrulhado em data", () => {
   assert.deepEqual(extractSystemOverviewPayload(payloadCompleto), payloadCompleto);
   assert.deepEqual(extractSystemOverviewPayload({ data: payloadCompleto }), payloadCompleto);
+  assert.deepEqual(
+    extractSystemOverviewPayload({ parteEtapa: { PRE_CATECUMENATO: 1 } }),
+    { parteEtapa: { PRE_CATECUMENATO: 1 } },
+  );
   assert.equal(extractSystemOverviewPayload({ data: {} }), null);
   assert.equal(extractSystemOverviewPayload(null), null);
   assert.equal(extractSystemOverviewPayload([]), null);
