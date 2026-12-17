@@ -1,3 +1,6 @@
+import { partesEtapaOptions } from "../etapas/etapa-form-schema.ts";
+import { ParteEtapaEnum } from "neocatecumenal";
+
 /**
  * Contrato e normalização do resumo agregado consumido de `GET /dashboard`
  * no Ambrosio.
@@ -25,6 +28,9 @@ export type SystemOverviewPayload = {
     total?: number;
     porPapel?: Record<string, number> | null;
   } | null;
+  /** Etapas de formação cadastradas em cada parte do Catecumenato. O backend
+   * sempre envia o objeto, com `0` nas partes sem dados (nunca `null`). */
+  parteEtapa?: Record<ParteEtapaEnum, number>;
 };
 
 export type SystemOverviewDistributionItem = {
@@ -54,6 +60,7 @@ export type SystemOverview = {
     total: number;
     porPapel: SystemOverviewDistributionItem[];
   };
+  etapasPorParte: SystemOverviewDistributionItem[];
 };
 
 export const KNOWN_USER_ROLES = [
@@ -71,6 +78,7 @@ const OVERVIEW_KEYS = [
   "equipes",
   "carismas",
   "usuarios",
+  "parteEtapa",
 ] as const;
 
 const numberFormatter = new Intl.NumberFormat("pt-BR");
@@ -137,6 +145,27 @@ function normalizeUserRoles(
   }));
 }
 
+/**
+ * Normaliza a contagem de etapas de formação por parte do Catecumenato em uma
+ * distribuição ordenada, sempre com as três partes conhecidas e rótulos em
+ * português. Partes ausentes ou inválidas são tratadas como `0`.
+ */
+function normalizeEtapasPorParte(
+  parteEtapa: unknown,
+): SystemOverviewDistributionItem[] {
+  const counts = isRecord(parteEtapa) ? parteEtapa : {};
+  const total = partesEtapaOptions.reduce(
+    (sum, parte) => sum + normalizeCount(counts[parte.value]),
+    0,
+  );
+
+  return partesEtapaOptions.map((parte) => ({
+    label: parte.label,
+    value: normalizeCount(counts[parte.value]),
+    percent: calculatePercent(normalizeCount(counts[parte.value]), total),
+  }));
+}
+
 export function normalizeSystemOverview(
   payload: SystemOverviewPayload,
 ): SystemOverview {
@@ -170,6 +199,7 @@ export function normalizeSystemOverview(
       total: usuariosTotal,
       porPapel: normalizeUserRoles(usuarios.porPapel, usuariosTotal),
     },
+    etapasPorParte: normalizeEtapasPorParte(payload.parteEtapa),
   };
 }
 
