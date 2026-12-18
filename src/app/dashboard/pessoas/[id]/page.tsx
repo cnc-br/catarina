@@ -2,6 +2,7 @@
 
 import PageSubtitle from "@/components/custom/dashboard/page-subtitle";
 import PessoaComunidade from "@/components/custom/dashboard/pessoa/comunidade/pessoaComunidade";
+import DialogMoverComunidade from "@/components/custom/dashboard/pessoa/comunidade/dialog-mover-comunidade";
 import { DialogPessoaCasada } from "@/components/custom/dashboard/pessoa/dialog-casal/dialog-casal";
 import PessoaForm from "@/components/custom/dashboard/pessoa/form-pessoa";
 import DialogContato from "@/components/custom/dashboard/pessoa/dialog-contato/dialog-contato";
@@ -177,13 +178,24 @@ export default function EditarPessoaPage({
                 </div>
               )}
             </CardContent>
-            <CardFooter className="mt-auto">
+            <CardFooter className="mt-auto flex flex-col gap-2">
               <PessoaComunidade
                 pessoaId={pessoa.id}
                 triggerClassName="w-full"
                 onComunidadeVinculada={recarregarPessoa}
                 comunidadeVinculada={pessoa.comunidade}
               />
+              {pessoa.comunidade && (
+                <DialogMoverComunidade
+                  pessoaId={pessoa.id}
+                  comunidadeAtual={pessoa.comunidade}
+                  temConjuge={Boolean(pessoa.conjuge)}
+                  onComunidadeMovida={() => {
+                    void recarregarPessoa();
+                  }}
+                  triggerClassName="w-full"
+                />
+              )}
             </CardFooter>
           </Card>
 
