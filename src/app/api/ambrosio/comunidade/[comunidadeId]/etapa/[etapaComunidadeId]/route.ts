@@ -15,6 +15,7 @@ export async function PATCH(
 
   const etapa = {
     etapaId: payload.etapa,
+    equipeId: payload.equipeId,
     observacao: payload.observacao,
     localConvivencia: payload.local,
     dataInicio: payload.dataInicio,
