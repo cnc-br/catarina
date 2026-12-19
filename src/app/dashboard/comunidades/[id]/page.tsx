@@ -1,11 +1,11 @@
 "use client";
 
 import PageSubtitle from "@/components/custom/dashboard/page-subtitle";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { SkeletonLoading } from "@/components/custom/ui/SkeletonLoading";
 import { BASE_URL } from "@/lib/utils";
-import { ComunidadeEtapa } from "neocatecumenal";
+import { ComunidadeEtapa, Equipe } from "neocatecumenal";
 import {
   Card,
   CardContent,
@@ -29,6 +29,71 @@ import { Badge } from "@/components/ui/badge";
 import { InfoIcon, UsersIcon } from "lucide-react";
 import { useComunidadeById } from "@/hooks/useComunidadeById";
 import { ordenarEtapasComunidade } from "@/lib/ordenarEtapasComunidade";
+
+function CatequistasDaEquipe({ equipe }: { equipe: Equipe }) {
+  const nomesIniciais =
+    equipe.pessoas
+      ?.map((pessoa) => pessoa.nome)
+      .filter((nome): nome is string => Boolean(nome)) ?? [];
+  const [nomes, setNomes] = useState<string[] | null>(
+    nomesIniciais.length > 0 ? nomesIniciais : null,
+  );
+
+  useEffect(() => {
+    if (nomesIniciais.length > 0) {
+      return;
+    }
+
+    let cancelado = false;
+
+    const carregarCatequistas = async () => {
+      try {
+        const res = await fetch(`/api/ambrosio/equipe/${equipe.id}`, {
+          cache: "no-store",
+        });
+
+        if (!res.ok) {
+          throw new Error("Erro ao carregar catequistas");
+        }
+
+        const data: Equipe = await res.json();
+        const lista =
+          data.pessoas
+            ?.map((pessoa) => pessoa.nome)
+            .filter((nome): nome is string => Boolean(nome)) ?? [];
+
+        if (!cancelado) {
+          setNomes(lista);
+        }
+      } catch {
+        if (!cancelado) {
+          setNomes([]);
+        }
+      }
+    };
+
+    carregarCatequistas();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [equipe.id, nomesIniciais.length]);
+
+  return (
+    <div className="flex flex-col">
+      <span className="font-medium">{equipe.descricao}</span>
+      {nomes === null ? (
+        <span className="text-xs text-muted-foreground">
+          Carregando catequistas ...
+        </span>
+      ) : nomes.length > 0 ? (
+        <span className="text-xs text-muted-foreground">
+          {nomes.join(", ")}
+        </span>
+      ) : null}
+    </div>
+  );
+}
 
 export default function EditarComunidadePage({
   params,
@@ -57,11 +122,18 @@ export default function EditarComunidadePage({
         <TableCell className="text-right">
           {formatDate(ce.dataInicio)}
         </TableCell>
-        <TableCell>Não informado</TableCell>
+        <TableCell>
+          {ce.equipe ? (
+            <CatequistasDaEquipe equipe={ce.equipe} />
+          ) : (
+            "Não informado"
+          )}
+        </TableCell>
         <TableCell className="text-right">
           <PassarComunidadeDeEtapa
             buttonDescription="Editar"
             comunidadeId={id}
+            paroquiaId={comunidade.paroquia.id}
             comunidadeEtapaId={ce.id}
             etapaAtual={ce.etapa}
             etapa={ce}
@@ -167,6 +239,7 @@ export default function EditarComunidadePage({
                 <PassarComunidadeDeEtapa
                   buttonDescription="Nova etapa"
                   comunidadeId={id}
+                  paroquiaId={comunidade.paroquia.id}
                   etapaAtual={comunidade.etapaAtual}
                   onSuccess={fetchComunidade}
                 />

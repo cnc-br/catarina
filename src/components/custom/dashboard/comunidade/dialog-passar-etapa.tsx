@@ -25,8 +25,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
+import { EquipeComResponsavel } from "@/lib/equipe";
 import { formatDateInputValue } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowsUpFromLine } from "lucide-react";
@@ -35,8 +44,11 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
 
+const TIPO_EQUIPE_CATEQUISTA_ID = 1;
+
 interface PassarComunidadeDeEtapaProps {
   comunidadeId: string;
+  paroquiaId: number;
   buttonDescription: string;
   etapaAtual: Etapa;
   onSuccess?: () => void;
@@ -46,6 +58,7 @@ interface PassarComunidadeDeEtapaProps {
 
 export function PassarComunidadeDeEtapa({
   comunidadeId,
+  paroquiaId,
   buttonDescription,
   etapaAtual,
   onSuccess,
@@ -54,20 +67,27 @@ export function PassarComunidadeDeEtapa({
 }: PassarComunidadeDeEtapaProps) {
   const [open, setOpen] = useState(false);
   const [etapas, setEtapas] = useState<Etapa[]>([]);
+  const [equipes, setEquipes] = useState<EquipeComResponsavel[]>([]);
+  const [isLoadingEquipes, setIsLoadingEquipes] = useState(false);
+  const [erroEquipes, setErroEquipes] = useState<string | null>(null);
 
   const formSchema = z.object({
     etapa: z.string().min(1, { message: "Selecione a etapa" }),
+    equipeId: z.number().optional(),
     local: z
       .string()
-      .min(2, { message: "Descrição deve ter no minimo 2 caracteres." })
       .max(80, { message: "Descrição deve ter no máximo 80 caracteres." })
-      .optional(),
+      .optional()
+      .refine((value) => !value || value.trim().length >= 2, {
+        message: "Descrição deve ter no minimo 2 caracteres.",
+      }),
     dataInicio: z.date().optional(),
     observacao: z.string().max(250).optional(),
   });
 
   const getDefaultValues = () => ({
     etapa: etapaAtual ? etapaAtual.id.toString() : "",
+    equipeId: etapa?.equipe?.id,
     dataInicio: etapa?.dataInicio ? new Date(etapa.dataInicio) : undefined,
     local: etapa?.localConvivencia || "",
     observacao: etapa?.observacao || "",
@@ -116,6 +136,62 @@ export function PassarComunidadeDeEtapa({
     carregarEtapas();
   }, []);
 
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    let cancelado = false;
+
+    const carregarEquipes = async () => {
+      setIsLoadingEquipes(true);
+      setErroEquipes(null);
+
+      try {
+        const params = new URLSearchParams({
+          paroquiaId: String(paroquiaId),
+          tipoEquipeId: String(TIPO_EQUIPE_CATEQUISTA_ID),
+        });
+
+        const res = await fetch(`/api/ambrosio/equipe?${params.toString()}`, {
+          cache: "no-store",
+        });
+
+        if (!res.ok) {
+          throw new Error("Erro ao carregar equipes");
+        }
+
+        const payload = await res.json();
+        const lista = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : [];
+
+        if (!cancelado) {
+          setEquipes(lista);
+        }
+      } catch {
+        if (!cancelado) {
+          setEquipes([]);
+          setErroEquipes(
+            "Não foi possível carregar as equipes. Tente novamente em instantes.",
+          );
+        }
+      } finally {
+        if (!cancelado) {
+          setIsLoadingEquipes(false);
+        }
+      }
+    };
+
+    carregarEquipes();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [open, paroquiaId]);
+
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) {
       form.reset(getDefaultValues());
@@ -139,6 +215,7 @@ export function PassarComunidadeDeEtapa({
 
     const payload = {
       ...values,
+      local: values.local?.trim() || undefined,
       etapa: Number(values.etapa),
     };
 
@@ -204,7 +281,7 @@ export function PassarComunidadeDeEtapa({
             {buttonDescription} <ArrowsUpFromLine className="ml-2" />
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-106.25">
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Passar Comunidade de Etapa</DialogTitle>
             <DialogDescription className="text-red-600 font-semibold">
@@ -251,6 +328,76 @@ export function PassarComunidadeDeEtapa({
                   </FormItem>
                 )}
               />
+
+              <FormField
+                control={form.control}
+                name="equipeId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Equipe de catequistas</FormLabel>
+                    <div className="border rounded-md">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="w-10 text-center">
+                              Selecionar
+                            </TableHead>
+                            <TableHead>Equipe</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {isLoadingEquipes ? (
+                            <TableRow>
+                              <TableCell
+                                colSpan={2}
+                                className="text-center text-muted-foreground"
+                              >
+                                Carregando equipes ...
+                              </TableCell>
+                            </TableRow>
+                          ) : erroEquipes ? (
+                            <TableRow>
+                              <TableCell
+                                colSpan={2}
+                                className="text-center text-destructive"
+                              >
+                                {erroEquipes}
+                              </TableCell>
+                            </TableRow>
+                          ) : equipes.length === 0 ? (
+                            <TableRow>
+                              <TableCell
+                                colSpan={2}
+                                className="text-center text-muted-foreground"
+                              >
+                                Nenhuma equipe encontrada para esta paróquia.
+                              </TableCell>
+                            </TableRow>
+                          ) : (
+                            equipes.map((equipe) => (
+                              <TableRow key={equipe.id}>
+                                <TableCell className="text-center">
+                                  <input
+                                    type="radio"
+                                    name={field.name}
+                                    aria-label={`Selecionar ${equipe.descricao}`}
+                                    checked={field.value === equipe.id}
+                                    onChange={() => field.onChange(equipe.id)}
+                                    className="h-4 w-4 accent-primary"
+                                  />
+                                </TableCell>
+                                <TableCell>{equipe.descricao}</TableCell>
+                              </TableRow>
+                            ))
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="local"
@@ -317,7 +464,9 @@ export function PassarComunidadeDeEtapa({
                 <DialogClose asChild>
                   <Button variant="outline">Cancelar</Button>
                 </DialogClose>
-                <Button type="submit">{comunidadeEtapaId ? "Editar" : "Salvar"}</Button>
+                <Button type="submit">
+                  {comunidadeEtapaId ? "Editar" : "Salvar"}
+                </Button>
               </DialogFooter>
             </form>
           </Form>

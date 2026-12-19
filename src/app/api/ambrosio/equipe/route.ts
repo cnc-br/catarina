@@ -3,11 +3,24 @@ import { cookies } from "next/headers";
 
 const url = `${AmbrosioBaseUrl}/equipe`;
 
-export async function GET() {
+export async function GET(req: Request) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
-  const res = await fetch(url, {
+  const { searchParams } = new URL(req.url);
+  const upstreamUrl = new URL(url);
+  const paroquiaId = searchParams.get("paroquiaId");
+  const tipoEquipeId = searchParams.get("tipoEquipeId");
+
+  if (paroquiaId) {
+    upstreamUrl.searchParams.set("paroquiaId", paroquiaId);
+  }
+
+  if (tipoEquipeId) {
+    upstreamUrl.searchParams.set("tipoEquipeId", tipoEquipeId);
+  }
+
+  const res = await fetch(upstreamUrl.toString(), {
     cache: "no-cache",
     method: "GET",
     headers: {
