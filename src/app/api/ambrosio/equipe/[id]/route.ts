@@ -54,9 +54,10 @@ export async function PATCH(
   const token = cookieStore.get("token")?.value;
 
   const equipe = {
-    descricao: data.descricao,
     observacao: data.observacao,
     tipoEquipeId: parseInt(data.tipoEquipe),
+    responsavelId: data.responsavelId,
+    numeroEquipeNaComunidade: data.numeroEquipeNaComunidade,
     pessoas: data.pessoasComCarismaEquipeId.map((id: number) => ({ id })),
     paroquias: data.paroquias,
   };

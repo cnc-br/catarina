@@ -4,12 +4,12 @@ import ListEquipe from "@/components/custom/dashboard/equipe/list-equipe";
 import PageSubtitle from "@/components/custom/dashboard/page-subtitle";
 import UnauthorizedAccessAlert from "@/components/custom/ui/AlertSemCadastroOuPermissao";
 import { SkeletonLoading } from "@/components/custom/ui/SkeletonLoading";
+import { EquipeComResponsavel } from "@/lib/equipe";
 import { BASE_URL } from "@/lib/utils";
-import { Equipe } from "neocatecumenal";
 import { useEffect, useState } from "react";
 
 export default function EquipePage() {
-  const [equipes, setEquipes] = useState<Equipe[]>([]);
+  const [equipes, setEquipes] = useState<EquipeComResponsavel[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

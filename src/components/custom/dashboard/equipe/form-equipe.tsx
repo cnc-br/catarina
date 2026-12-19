@@ -21,10 +21,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { getCidadeLabel } from "@/lib/clero";
+import { EquipeComResponsavel } from "@/lib/equipe";
 import { useRouter } from "next/navigation";
 import {
   CarismaEquipe,
-  Equipe,
   Paroquia,
   TipoCarismaEnum,
   TipoEquipe,
@@ -43,7 +43,7 @@ import { X, Plus } from "lucide-react";
 
 type EquipeFormProps = {
   urlBase: string;
-  equipe?: Equipe;
+  equipe?: EquipeComResponsavel;
   tiposDeEquipe: TipoEquipe[];
   pessoasComCarismaEquipe: CarismaEquipe[];
   paroquias: Paroquia[];
@@ -77,6 +77,9 @@ export default function EquipeForm({
   const [selectedParoquias, setSelectedParoquias] = useState<number[]>(
     () => equipe?.paroquias?.map((paroquia) => paroquia.id) ?? [],
   );
+  const [responsavelId, setResponsavelId] = useState<number | undefined>(
+    () => equipe?.responsavelId,
+  );
   const [searchCarismaEquipe, setSearchCarismaEquipe] = useState("");
 
   const equipesCarismaOrdenados = [...pessoasComCarismaEquipe].sort((a, b) =>
@@ -99,7 +102,11 @@ export default function EquipeForm({
   };
 
   const removerPessoaEquipe = (id: number) => {
+    const carisma = selectedCarismas.find((c) => c.id === id);
     setSelectedCarismas(selectedCarismas.filter((c) => c.id !== id));
+    if (carisma && carisma.pessoa.id === responsavelId) {
+      setResponsavelId(undefined);
+    }
   };
 
   const toggleParoquia = (id: number) => {
@@ -120,11 +127,15 @@ export default function EquipeForm({
     TIPO_CARISMA_LABEL[tipo] ?? tipo;
 
   const formSchema = z.object({
-    descricao: z
-      .string()
-      .min(2, { message: "Descrição deve ter no minimo 2 caracteres." })
-      .max(80, { message: "Descrição deve ter no máximo 80 caracteres." }),
     tipoEquipe: z.string().min(1, { message: "Tipo de equipe é obrigatório." }),
+    numeroEquipeNaComunidade: z
+      .string()
+      .regex(/^\d+$/, {
+        message: "Número da equipe deve ser um número inteiro.",
+      })
+      .refine((value) => Number(value) >= 1, {
+        message: "Número da equipe deve ser maior que zero.",
+      }),
     observacao: z
       .string()
       .max(255, { message: "Observação deve ter no máximo 255 caracteres." })
@@ -135,16 +146,33 @@ export default function EquipeForm({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      descricao: equipe?.descricao || "",
       tipoEquipe: equipe?.tipoEquipe.id.toString() || "",
+      numeroEquipeNaComunidade: String(equipe?.numeroEquipeNaComunidade ?? 1),
       observacao: equipe?.observacao || "",
       pessoasComCarismaEquipeId: [],
     },
   });
 
-  type SubmitValues = z.infer<typeof formSchema> & { paroquias: number[] };
+  type SubmitValues = Omit<
+    z.infer<typeof formSchema>,
+    "numeroEquipeNaComunidade"
+  > & {
+    numeroEquipeNaComunidade: number;
+    responsavelId: number;
+    paroquias: number[];
+  };
 
   const handleFormSubmit = (baseValues: z.infer<typeof formSchema>) => {
+    if (!responsavelId) {
+      toast({
+        title: "Selecione o responsável",
+        variant: "destructive",
+        description:
+          "Escolha um responsável entre os catequistas selecionados.",
+      });
+      return;
+    }
+
     if (selectedParoquias.length === 0) {
       toast({
         title: "Selecione ao menos uma paróquia",
@@ -157,11 +185,15 @@ export default function EquipeForm({
 
     const values: SubmitValues = {
       ...baseValues,
+      numeroEquipeNaComunidade: parseInt(baseValues.numeroEquipeNaComunidade, 10),
+      responsavelId,
       pessoasComCarismaEquipeId: selectedCarismas.map((c) => c.pessoa.id),
       paroquias: selectedParoquias,
     };
     return handleSubmit(values);
   };
+
+  const rotuloEquipe = equipe?.descricao ?? "Equipe";
 
   const handleSubmit = async (values: SubmitValues) => {
     setIsLoading(true);
@@ -186,14 +218,14 @@ export default function EquipeForm({
       const data = await res.json();
       if (res.status === 201 && method === "POST") {
         toast({
-          title: `${values.descricao}`,
+          title: `${data.data?.descricao ?? rotuloEquipe}`,
           variant: "default",
           description: `Cadastrado(a) com sucesso!`,
         });
         router.push(`/dashboard/equipes/${data.data.id}`);
       } else if (res.status === 200 && method === "PATCH") {
         toast({
-          title: `${values.descricao}`,
+          title: `${rotuloEquipe}`,
           variant: "default",
           description: `Editado(a) com sucesso!`,
         });
@@ -202,19 +234,19 @@ export default function EquipeForm({
       } else {
         if (res.status === 403 || res.status === 401) {
           toast({
-            title: `${values.descricao} não foi cadastrado!`,
+            title: `${rotuloEquipe} não foi cadastrado!`,
             variant: "destructive",
             description: `Você não tem permissão para cadastro / edição`,
           });
         } else if (res.status === 400) {
           toast({
-            title: `${values.descricao} não foi cadastrado!`,
+            title: `${rotuloEquipe} não foi cadastrado!`,
             variant: "destructive",
             description: `Erro: ${data.message}`,
           });
         } else {
           toast({
-            title: `${values.descricao} não foi cadastrado!`,
+            title: `${rotuloEquipe} não foi cadastrado!`,
             variant: "destructive",
             description: `Erro: ${res.statusText} (${res.status})`,
           });
@@ -224,7 +256,7 @@ export default function EquipeForm({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast({
-        title: `${values.descricao} não foi cadastrado!`,
+        title: `${rotuloEquipe} não foi cadastrado!`,
         variant: "destructive",
         description: `Erro de conexão. Tente novamente. ${error.message}`,
       });
@@ -239,20 +271,6 @@ export default function EquipeForm({
           onSubmit={form.handleSubmit(handleFormSubmit)}
           className="flex flex-col gap-3"
         >
-          <FormField
-            control={form.control}
-            name="descricao"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Descrição</FormLabel>
-                <FormControl>
-                  <Input placeholder="Descrição ..." {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
           <FormField
             control={form.control}
             name="tipoEquipe"
@@ -434,6 +452,53 @@ export default function EquipeForm({
               </Table>
             </div>
           </div>
+
+          <div className="mt-6 flex flex-col gap-2">
+            <FormLabel>Responsável</FormLabel>
+            <Select
+              value={responsavelId ? String(responsavelId) : ""}
+              onValueChange={(value) => setResponsavelId(Number(value))}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione o responsável" />
+              </SelectTrigger>
+              <SelectContent>
+                {selectedCarismas.map((carisma) => (
+                  <SelectItem
+                    key={carisma.pessoa.id}
+                    value={String(carisma.pessoa.id)}
+                  >
+                    {carisma.pessoa.nome}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {selectedCarismas.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Selecione ao menos um catequista para escolher o responsável.
+              </p>
+            )}
+          </div>
+
+          <FormField
+            control={form.control}
+            name="numeroEquipeNaComunidade"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Número da equipe na comunidade</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    min={1}
+                    step={1}
+                    placeholder="1"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <Button
             type="submit"

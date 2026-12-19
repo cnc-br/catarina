@@ -26,9 +26,10 @@ export async function POST(request: Request) {
   const reqBody = await request.json();
 
   const equipe = {
-    descricao: reqBody.descricao,
     observacao: reqBody.observacao,
     tipoEquipeId: parseInt(reqBody.tipoEquipe),
+    responsavelId: reqBody.responsavelId,
+    numeroEquipeNaComunidade: reqBody.numeroEquipeNaComunidade,
     pessoas: reqBody.pessoasComCarismaEquipeId.map((id: number) => ({ id })),
     paroquias: reqBody.paroquias,
   };
