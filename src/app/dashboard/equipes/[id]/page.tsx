@@ -22,8 +22,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getCidadeLabel } from "@/lib/clero";
+import { EquipeComResponsavel } from "@/lib/equipe";
 import { BASE_URL } from "@/lib/utils";
-import { Equipe } from "neocatecumenal";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useEquipeConfigurations } from "@/hooks/useEquipeConfigurations";
@@ -34,7 +34,7 @@ export default function EditarEquipePage() {
   const router = useRouter();
   const equipeId = params.id;
 
-  const [equipe, setEquipe] = useState<Equipe>();
+  const [equipe, setEquipe] = useState<EquipeComResponsavel>();
   const [editar, setEditar] = useState<boolean>(false);
   const [redirectNotFound, setRedirectNotFound] = useState<boolean>(false);
   const { tiposDeEquipe, carismaEquipe, paroquias, isLoading, error } =
@@ -92,6 +92,10 @@ export default function EditarEquipePage() {
     return <SkeletonLoading mensagem="Carregando equipe ..." />;
   }
 
+  const nomeResponsavel =
+    equipe.pessoas?.find((pessoa) => pessoa.id === equipe.responsavelId)?.nome ??
+    "Não informado";
+
   return (
     <div>
       <PageSubtitle
@@ -114,7 +118,9 @@ export default function EditarEquipePage() {
               <CardHeader>
                 <CardTitle>Equipe {equipe.descricao}</CardTitle>
                 <CardDescription>
-                  Tipo: {equipe.tipoEquipe.descricao}
+                  Tipo: {equipe.tipoEquipe.descricao} • Responsável:{" "}
+                  {nomeResponsavel} • Nº na comunidade:{" "}
+                  {equipe.numeroEquipeNaComunidade ?? "Não informado"}
                 </CardDescription>
               </CardHeader>
               <CardContent>

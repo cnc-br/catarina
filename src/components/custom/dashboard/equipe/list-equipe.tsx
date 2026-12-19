@@ -11,14 +11,18 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { removerAcento } from "@/lib/utils";
+import { EquipeComResponsavel } from "@/lib/equipe";
 import { FolderSearch } from "lucide-react";
-import { Equipe } from "neocatecumenal";
 import Link from "next/link";
 import { useState } from "react";
 
 type ListEquipeProps = {
-  equipes: Equipe[];
+  equipes: EquipeComResponsavel[];
 };
+
+const nomeResponsavel = (equipe: EquipeComResponsavel) =>
+  equipe.pessoas?.find((pessoa) => pessoa.id === equipe.responsavelId)?.nome ??
+  "Não informado";
 
 export default function ListEquipe({ equipes }: ListEquipeProps) {
   const [search, setSearch] = useState("");
@@ -51,6 +55,8 @@ export default function ListEquipe({ equipes }: ListEquipeProps) {
           <TableRow>
             <TableHead>Descrição da equipe</TableHead>
             <TableHead>Tipo de equipe</TableHead>
+            <TableHead>Responsável</TableHead>
+            <TableHead>Nº na comunidade</TableHead>
             <TableHead>Detalhes</TableHead>
           </TableRow>
         </TableHeader>
@@ -61,6 +67,10 @@ export default function ListEquipe({ equipes }: ListEquipeProps) {
                 <div className="font-semibold">{equipe.descricao}</div>
               </TableCell>
               <TableCell>{equipe.tipoEquipe.descricao}</TableCell>
+              <TableCell>{nomeResponsavel(equipe)}</TableCell>
+              <TableCell>
+                {equipe.numeroEquipeNaComunidade ?? "Não informado"}
+              </TableCell>
               <TableCell>
                 <Link href={`/dashboard/equipes/${equipe.id}`}>
                   <Button variant={"link"} size={"sm"}>
