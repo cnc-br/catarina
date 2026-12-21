@@ -1,8 +1,9 @@
 "use client";
 
 import { useToast } from "@/components/ui/use-toast";
+import { ComunidadeComEquipe } from "@/lib/comunidade";
 import { BASE_URL } from "@/lib/utils";
-import { Comunidade, ComunidadeEtapa } from "neocatecumenal";
+import { ComunidadeEtapa } from "neocatecumenal";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -17,7 +18,7 @@ export function useComunidadeById({
 }: UseComunidadeByIdParams) {
   const router = useRouter();
   const { toast } = useToast();
-  const [comunidade, setComunidade] = useState<Comunidade>();
+  const [comunidade, setComunidade] = useState<ComunidadeComEquipe>();
 
   const fetchComunidade = useCallback(async () => {
     try {
@@ -44,8 +45,9 @@ export function useComunidadeById({
       }
 
       const data = await res.json();
-      const comunidadeNormalizada: Comunidade = {
+      const comunidadeNormalizada: ComunidadeComEquipe = {
         ...data,
+        equipeQueLevaComunidade: data.equipeQueLevaComunidade ?? null,
         comunidadeEtapas: data.comunidadeEtapas?.map((ce: ComunidadeEtapa) => ({
           ...ce,
           dataInicio: ce?.dataInicio ? new Date(ce.dataInicio) : undefined,

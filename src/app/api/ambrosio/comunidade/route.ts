@@ -1,3 +1,4 @@
+import { ComunidadePayload } from "@/lib/comunidade";
 import { AmbrosioBaseUrl } from "@/lib/utils";
 import { cookies } from "next/headers";
 
@@ -46,12 +47,18 @@ export async function POST(req: Request) {
 
   const payload = await req.json();
 
-  const comunidade = {
+  const comunidade: ComunidadePayload = {
     numeroDaComunidade: payload.numeroDaComunidade,
     quantidadeMembros: payload.quantidadeMembros,
     paroquiaId: payload.paroquiaId,
     observacao: payload.observacao,
   };
+
+  // Só repassa `equipeId` quando a chave existe: omitir preserva a equipe
+  // atual no PATCH e, no POST, cria a comunidade sem equipe.
+  if (Object.prototype.hasOwnProperty.call(payload, "equipeId")) {
+    comunidade.equipeId = payload.equipeId;
+  }
 
   const response = await fetch(url, {
     method: "POST",
