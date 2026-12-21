@@ -186,6 +186,18 @@ export default function EditarComunidadePage({
                 Quantidade de irmãos:{" "}
                 <Badge>{comunidade.quantidadeMembros}</Badge>
               </div>
+              <div>
+                Equipe que leva a comunidade:{" "}
+                {comunidade.equipeQueLevaComunidade?.descricao ? (
+                  <strong>
+                    {comunidade.equipeQueLevaComunidade.descricao}
+                  </strong>
+                ) : (
+                  <span className="text-muted-foreground">
+                    Sem equipe definida
+                  </span>
+                )}
+              </div>
             </div>
             <Button onClick={() => setIsEditing(true)}> Editar </Button>
           </CardContent>
@@ -217,18 +229,18 @@ export default function EditarComunidadePage({
           <div>
             <Card>
               <CardHeader>
-                <CardTitle>Etapas / Catequistas</CardTitle>
+                <CardTitle>Etapas da comunidade</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableCaption>
-                    Historico das estapas da comunidade.
+                    Histórico das etapas da comunidade.
                   </TableCaption>
                   <TableHeader>
                     <TableRow>
                       <TableHead className="">Etapa</TableHead>
                       <TableHead className="text-right">Data Etapa</TableHead>
-                      <TableHead>Catequistas</TableHead>
+                      <TableHead>Equipe que conduziu a etapa</TableHead>
                       <TableHead className="text-right">Ação</TableHead>
                     </TableRow>
                   </TableHeader>

@@ -12,17 +12,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { removerAcento } from "@/lib/utils";
+import { ComunidadeComEquipe } from "@/lib/comunidade";
 import {
   ArrowUpRightIcon,
   FolderSearch,
   TriangleAlertIcon,
 } from "lucide-react";
-import { Comunidade } from "neocatecumenal";
 import Link from "next/link";
 import { useState } from "react";
 
 type ListComunidadeProps = {
-  comunidades: Comunidade[];
+  comunidades: ComunidadeComEquipe[];
 };
 
 export default function ListComunidade({ comunidades }: ListComunidadeProps) {
@@ -58,6 +58,7 @@ export default function ListComunidade({ comunidades }: ListComunidadeProps) {
             <TableHead>Paroquia</TableHead>
             <TableHead>Nº Com.</TableHead>
             <TableHead>Etapa</TableHead>
+            <TableHead>Equipe que leva a comunidade</TableHead>
             <TableHead>Irmãos</TableHead>
             <TableHead>Diocese</TableHead>
             <TableHead>Detalhes</TableHead>
@@ -87,6 +88,13 @@ export default function ListComunidade({ comunidades }: ListComunidadeProps) {
                     Nenhuma etapa cadastrada.
                     <TriangleAlertIcon />
                   </Badge>
+                )}
+              </TableCell>
+              <TableCell>
+                {comunidade.equipeQueLevaComunidade?.descricao ?? (
+                  <span className="text-muted-foreground">
+                    Sem equipe definida
+                  </span>
                 )}
               </TableCell>
               <TableCell>{comunidade.quantidadeMembros} irmãos</TableCell>

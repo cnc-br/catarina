@@ -334,7 +334,11 @@ export function PassarComunidadeDeEtapa({
                 name="equipeId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Equipe de catequistas</FormLabel>
+                    <FormLabel>Equipe que conduziu a etapa (histórico)</FormLabel>
+                    <p className="text-xs text-muted-foreground">
+                      Registro histórico da equipe que fez esta etapa. Não altera
+                      a equipe que leva a comunidade.
+                    </p>
                     <div className="border rounded-md">
                       <Table>
                         <TableHeader>

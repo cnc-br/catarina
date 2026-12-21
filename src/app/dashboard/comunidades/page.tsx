@@ -4,12 +4,12 @@ import ListComunidade from "@/components/custom/dashboard/comunidade/list-comuni
 import PageSubtitle from "@/components/custom/dashboard/page-subtitle";
 import UnauthorizedAccessAlert from "@/components/custom/ui/AlertSemCadastroOuPermissao";
 import { SkeletonLoading } from "@/components/custom/ui/SkeletonLoading";
+import { ComunidadeComEquipe } from "@/lib/comunidade";
 import { BASE_URL } from "@/lib/utils";
-import { Comunidade } from "neocatecumenal";
 import { useEffect, useState } from "react";
 
 export default function ComunidadePage() {
-  const [comunidades, setComunidades] = useState<Comunidade[]>([]);
+  const [comunidades, setComunidades] = useState<ComunidadeComEquipe[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

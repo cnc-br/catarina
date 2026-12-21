@@ -121,6 +121,12 @@ describe("Comunidade - equipe na etapa", () => {
     cy.get('[role="dialog"]').within(() => {
       cy.contains(equipe.descricao).should("be.visible");
       cy.contains(outraEquipe.descricao).should("be.visible");
+      cy.contains("Equipe que conduziu a etapa (histórico)").should(
+        "be.visible",
+      );
+      cy.contains("Não altera a equipe que leva a comunidade").should(
+        "be.visible",
+      );
       cy.contains("Responsável").should("not.exist");
       cy.contains("Catequistas").should("not.exist");
     });

@@ -1,3 +1,4 @@
+import { ComunidadePayload } from "@/lib/comunidade";
 import { AmbrosioBaseUrl } from "@/lib/utils";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
@@ -54,11 +55,16 @@ export async function PATCH(
   const token = cookieStore.get("token")?.value;
   const payload = await req.json();
 
-  const comunidade = {
+  const comunidade: ComunidadePayload = {
     numeroDaComunidade: payload.numeroDaComunidade,
     quantidadeMembros: payload.quantidadeMembros,
     observacao: payload.observacao,
   };
+
+  // Omitir `equipeId` preserva a equipe atual; `null` limpa a equipe.
+  if (Object.prototype.hasOwnProperty.call(payload, "equipeId")) {
+    comunidade.equipeId = payload.equipeId;
+  }
 
   const response = await fetch(`${url}/${comunidadeId}`, {
     method: "PATCH",
